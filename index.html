@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Hub - Your Life Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-home"></i> Daily Hub
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn" onclick="openAbout()">
+                    <i class="fas fa-info-circle"></i> About
+                </button>
+                <button class="nav-btn" onclick="openSupport()">
+                    <i class="fas fa-headset"></i> Support
+                </button>
+                <button class="nav-btn" onclick="exportData()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button class="nav-btn" onclick="openSettings()">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-home"></i> Daily Hub</h1>
+                <div class="greeting" id="greeting"></div>
+            </div>
+            <div class="header-right">
+                <div class="weather-widget" id="weather-widget">
+                    <div class="weather-icon"><i class="fas fa-sun"></i></div>
+                    <div class="weather-info">
+                        <div class="temperature" id="temperature">--°</div>
+                        <div class="location" id="location">Getting location...</div>
+                    </div>
+                </div>
+                <div class="date-time">
+                    <div id="current-date"></div>
+                    <div id="current-time"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="quick-stats">
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <div class="stat-info">
+                    <div class="stat-number" id="completed-tasks">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-fire"></i>
+                <div class="stat-info">
+                    <div class="stat-number" id="streak-count">0</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <div class="stat-info">
+                    <div class="stat-number" id="focus-time">0h</div>
+                    <div class="stat-label">Focus Time</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="startPomodoro()">
+                <i class="fas fa-play"></i> Focus Timer
+            </button>
+            <button class="quick-btn" onclick="addReminder()">
+                <i class="fas fa-bell"></i> Reminder
+            </button>
+            <button class="quick-btn" onclick="openCalculator()">
+                <i class="fas fa-calculator"></i> Calculator
+            </button>
+            <button class="quick-btn" onclick="openNotepad()">
+                <i class="fas fa-edit"></i> Quick Note
+            </button>
+            <button class="quick-btn" onclick="openMoodTracker()">
+                <i class="fas fa-smile"></i> Mood Tracker
+            </button>
+            <button class="quick-btn" onclick="openQuickLinks()">
+                <i class="fas fa-link"></i> Quick Links
+            </button>
+        </div>
+
+        <main class="main-content">
+            <section class="tasks-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tasks"></i> Today's Tasks</h2>
+                    <div class="header-actions">
+                        <select id="task-filter" onchange="filterTasks()">
+                            <option value="all">All Tasks</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <button class="add-btn" onclick="addTask()">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+                <div class="task-input" id="task-input" style="display: none;">
+                    <input type="text" id="new-task" placeholder="Enter your task...">
+                    <div class="task-options">
+                        <select id="task-priority">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                        <input type="time" id="task-time" title="Set reminder time">
+                    </div>
+                    <div class="input-actions">
+                        <button onclick="saveTask()"><i class="fas fa-check"></i></button>
+                        <button onclick="cancelTask()"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+                <ul class="task-list" id="task-list"></ul>
+            </section>
+
+            <section class="habits-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Daily Habits</h2>
+                    <button class="add-btn" onclick="addHabit()">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="habits-grid" id="habits-grid"></div>
+            </section>
+
+            <section class="notes-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-sticky-note"></i> Quick Notes</h2>
+                    <button class="add-btn" onclick="addNote()">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="notes-container" id="notes-container"></div>
+            </section>
+
+            <section class="reminders-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bell"></i> Reminders</h2>
+                </div>
+                <div class="reminders-list" id="reminders-list"></div>
+            </section>
+        </main>
+
+        <!-- Modals -->
+        <div class="modal" id="pomodoro-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-clock"></i> Focus Timer</h3>
+                    <button class="close-btn" onclick="closeModal('pomodoro-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="timer-setup" id="timer-setup">
+                    <h4>Choose Your Focus Time</h4>
+                    <div class="time-presets">
+                        <button class="preset-btn" onclick="setTimerMinutes(15)">15 min</button>
+                        <button class="preset-btn active" onclick="setTimerMinutes(25)">25 min</button>
+                        <button class="preset-btn" onclick="setTimerMinutes(30)">30 min</button>
+                        <button class="preset-btn" onclick="setTimerMinutes(45)">45 min</button>
+                        <button class="preset-btn" onclick="setTimerMinutes(60)">60 min</button>
+                    </div>
+                    <div class="custom-time">
+                        <label>Custom Time (minutes):</label>
+                        <input type="number" id="custom-minutes" min="1" max="180" value="25">
+                        <button onclick="setCustomTimer()">Set</button>
+                    </div>
+                    <div class="timer-type">
+                        <label>Timer Type:</label>
+                        <select id="timer-type">
+                            <option value="focus">🎯 Focus Session</option>
+                            <option value="break">☕ Break Time</option>
+                            <option value="study">📚 Study Session</option>
+                            <option value="work">💼 Work Block</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="timer-display" id="timer-display-section" style="display: none;">
+                    <div class="timer-circle">
+                        <div class="timer-time" id="timer-display">25:00</div>
+                        <div class="timer-label" id="timer-label">Focus Session</div>
+                    </div>
+                    <div class="timer-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timer-controls">
+                    <button id="timer-btn" onclick="toggleTimer()" style="display: none;">Start</button>
+                    <button onclick="resetTimer()" style="display: none;">Reset</button>
+                    <button onclick="startTimerSession()" id="start-session-btn">Start Session</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="calculator-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-calculator"></i> Calculator</h3>
+                    <button class="close-btn" onclick="closeModal('calculator-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="calculator">
+                    <div class="calc-display" id="calc-display">0</div>
+                    <div class="calc-buttons">
+                        <button onclick="clearCalc()">C</button>
+                        <button onclick="calcInput('/')">÷</button>
+                        <button onclick="calcInput('*')">×</button>
+                        <button onclick="deleteLast()">⌫</button>
+                        <button onclick="calcInput('7')">7</button>
+                        <button onclick="calcInput('8')">8</button>
+                        <button onclick="calcInput('9')">9</button>
+                        <button onclick="calcInput('-')">-</button>
+                        <button onclick="calcInput('4')">4</button>
+                        <button onclick="calcInput('5')">5</button>
+                        <button onclick="calcInput('6')">6</button>
+                        <button onclick="calcInput('+')">+</button>
+                        <button onclick="calcInput('1')">1</button>
+                        <button onclick="calcInput('2')">2</button>
+                        <button onclick="calcInput('3')">3</button>
+                        <button class="calc-equals" onclick="calculateResult()">=</button>
+                        <button class="calc-zero" onclick="calcInput('0')">0</button>
+                        <button onclick="calcInput('.')">.</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Modal -->
+        <div class="modal" id="about-modal">
+            <div class="modal-content large-modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-info-circle"></i> About Daily Hub</h3>
+                    <button class="close-btn" onclick="closeModal('about-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <h4>🚀 What Daily Hub Can Do For You</h4>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <i class="fas fa-tasks"></i>
+                            <h5>Smart Task Management</h5>
+                            <p>Organize tasks with priority levels, time reminders, and filtering options</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-chart-line"></i>
+                            <h5>Habit Tracking</h5>
+                            <p>Build positive habits with visual tracking and streak counters</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-clock"></i>
+                            <h5>Focus Timer</h5>
+                            <p>Boost productivity with Pomodoro technique and focus time tracking</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-sticky-note"></i>
+                            <h5>Quick Notes</h5>
+                            <p>Capture ideas instantly with our fast note-taking system</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-bell"></i>
+                            <h5>Smart Reminders</h5>
+                            <p>Never miss important tasks with time-based notifications</p>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-calculator"></i>
+                            <h5>Built-in Tools</h5>
+                            <p>Calculator, weather widget, and statistics dashboard included</p>
+                        </div>
+                    </div>
+                    <div class="about-stats">
+                        <div class="stat-highlight">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Fully Responsive Design</span>
+                        </div>
+                        <div class="stat-highlight">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Privacy First - All Data Local</span>
+                        </div>
+                        <div class="stat-highlight">
+                            <i class="fas fa-bolt"></i>
+                            <span>Lightning Fast Performance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Modal -->
+        <div class="modal" id="support-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-headset"></i> Support & Feedback</h3>
+                    <button class="close-btn" onclick="closeModal('support-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Have questions, suggestions, or found a bug? We'd love to hear from you!</p>
+                    <form class="support-form" onsubmit="sendSupport(event)">
+                        <div class="form-group">
+                            <label>Message Type:</label>
+                            <select id="support-type" required>
+                                <option value="">Select type...</option>
+                                <option value="bug">🐛 Bug Report</option>
+                                <option value="feature">💡 Feature Request</option>
+                                <option value="question">❓ Question</option>
+                                <option value="feedback">💬 General Feedback</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Your Email (optional):</label>
+                            <input type="email" id="support-email" placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Message:</label>
+                            <textarea id="support-message" required placeholder="Describe your issue, suggestion, or feedback..."></textarea>
+                        </div>
+                        <button type="submit" class="support-submit">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+                    <div class="support-info">
+                        <p><i class="fas fa-envelope"></i> Direct email: <strong>bhaveshkusakiya2811@gmail.com</strong></p>
+                        <p><i class="fas fa-clock"></i> We typically respond within 24 hours</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div class="modal" id="settings-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <button class="close-btn" onclick="closeModal('settings-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-group">
+                        <h4>🎨 Appearance</h4>
+                        <div class="setting-item">
+                            <label>Theme:</label>
+                            <select id="theme-select" onchange="changeTheme()">
+                                <option value="default">Default Blue</option>
+                                <option value="purple">Purple Dream</option>
+                                <option value="green">Nature Green</option>
+                                <option value="orange">Sunset Orange</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Animations:</label>
+                            <input type="checkbox" id="animations-toggle" checked onchange="toggleAnimations()">
+                            <span>Enable smooth animations</span>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4>🔔 Notifications</h4>
+                        <div class="setting-item">
+                            <label>Browser Notifications:</label>
+                            <button onclick="requestNotifications()" class="permission-btn">
+                                <i class="fas fa-bell"></i> Enable Notifications
+                            </button>
+                        </div>
+                        <div class="setting-item">
+                            <label>Sound Alerts:</label>
+                            <input type="checkbox" id="sound-toggle" checked onchange="toggleSound()">
+                            <span>Play sound for reminders</span>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4>📊 Data Management</h4>
+                        <div class="setting-item">
+                            <button onclick="clearAllData()" class="danger-btn">
+                                <i class="fas fa-trash"></i> Clear All Data
+                            </button>
+                            <button onclick="importData()" class="import-btn">
+                                <i class="fas fa-upload"></i> Import Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mood Tracker Modal -->
+        <div class="modal" id="mood-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-smile"></i> Daily Mood Tracker</h3>
+                    <button class="close-btn" onclick="closeModal('mood-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="mood-selector">
+                        <h4>How are you feeling today?</h4>
+                        <div class="mood-options">
+                            <button class="mood-btn" onclick="setMood('amazing', '🤩')">
+                                <span class="mood-emoji">🤩</span>
+                                <span>Amazing</span>
+                            </button>
+                            <button class="mood-btn" onclick="setMood('happy', '😊')">
+                                <span class="mood-emoji">😊</span>
+                                <span>Happy</span>
+                            </button>
+                            <button class="mood-btn" onclick="setMood('good', '🙂')">
+                                <span class="mood-emoji">🙂</span>
+                                <span>Good</span>
+                            </button>
+                            <button class="mood-btn" onclick="setMood('okay', '😐')">
+                                <span class="mood-emoji">😐</span>
+                                <span>Okay</span>
+                            </button>
+                            <button class="mood-btn" onclick="setMood('sad', '😢')">
+                                <span class="mood-emoji">😢</span>
+                                <span>Sad</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mood-note">
+                        <label>What's on your mind? (optional)</label>
+                        <textarea id="mood-note" placeholder="Share your thoughts..."></textarea>
+                        <button onclick="saveMood()" class="save-mood-btn">
+                            <i class="fas fa-heart"></i> Save Mood
+                        </button>
+                    </div>
+                    <div class="mood-history" id="mood-history">
+                        <h4>Recent Moods</h4>
+                        <div class="mood-timeline" id="mood-timeline"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links Modal -->
+        <div class="modal" id="links-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-link"></i> Quick Links</h3>
+                    <button class="close-btn" onclick="closeModal('links-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="links-section">
+                        <h4>Add New Link</h4>
+                        <div class="link-form">
+                            <input type="text" id="link-name" placeholder="Link name...">
+                            <input type="url" id="link-url" placeholder="https://example.com">
+                            <button onclick="addQuickLink()" class="add-link-btn">
+                                <i class="fas fa-plus"></i> Add Link
+                            </button>
+                        </div>
+                    </div>
+                    <div class="links-grid" id="links-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goal Tracker Section -->
+        <section class="goals-section">
+            <div class="section-header">
+                <h2><i class="fas fa-target"></i> Goals & Milestones</h2>
+                <button class="add-btn" onclick="addGoal()">
+                    <i class="fas fa-plus"></i> Add Goal
+                </button>
+            </div>
+            <div class="goals-container" id="goals-container"></div>
+        </section>
+
+        <!-- Water Intake Tracker -->
+        <section class="water-section">
+            <div class="section-header">
+                <h2><i class="fas fa-tint"></i> Water Intake</h2>
+                <div class="water-controls">
+                    <button onclick="addWater()" class="water-btn">
+                        <i class="fas fa-plus"></i> Add Glass
+                    </button>
+                    <span class="water-count" id="water-count">0/8 glasses</span>
+                </div>
+            </div>
+            <div class="water-tracker">
+                <div class="water-glasses" id="water-glasses"></div>
+                <div class="water-progress">
+                    <div class="water-bar">
+                        <div class="water-fill" id="water-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <p>&copy; 2025 Daily Hub. All rights reserved.</p>
+                <p>Made with ❤️ by <strong>Bhavesh Kusakiya</strong></p>
+                <p>Empowering productivity, one day at a time.</p>
+            </div>
+            <div class="footer-right">
+                <div class="footer-links">
+                    <button onclick="openAbout()" class="footer-link">
+                        <i class="fas fa-info-circle"></i> About
+                    </button>
+                    <button onclick="openSupport()" class="footer-link">
+                        <i class="fas fa-envelope"></i> Contact
+                    </button>
+                    <a href="https://github.com" class="footer-link" target="_blank">
+                        <i class="fab fa-github"></i> GitHub
+                    </a>
+                    <button onclick="openSettings()" class="footer-link">
+                        <i class="fas fa-cog"></i> Settings
+                    </button>
+                </div>
+                <div class="footer-stats">
+                    <span>🎯 Helping users stay productive since 2025</span>
+                    <div class="footer-version">
+                        <span>Version 2.1 - Enhanced Edition</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
